@@ -9,7 +9,7 @@ pacientes aleatorios para o teste de estresse.
 import random
 from datetime import datetime, timedelta
 
-# Data/hora inicial padrao da simulacao (dia da apresentacao, 08h00).
+# Data/hora inicial padrao da simulacao (dia da apresentacao, 08h50).
 INICIO_PADRAO = datetime(2026, 12, 1, 8, 50, 0)
 
 
