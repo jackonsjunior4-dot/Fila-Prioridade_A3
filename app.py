@@ -138,7 +138,7 @@ with aba_cadastro:
         coluna_a, coluna_b = st.columns(2)
         nome = coluna_a.text_input("Nome do paciente")
         identificacao = coluna_b.text_input("Identificação (ID ou CPF)")
-        queixa = st.text_input("Queixa principal (o que o paciente tem) - opcional")
+        queixa = st.text_input("Queixa (o que o paciente tem)")
         escolha = coluna_a.selectbox("Nível de gravidade (triagem)", list(OPCOES_NIVEL))
         enfermeiro = coluna_b.text_input("Enfermeiro responsável pela triagem")
         enviado = st.form_submit_button("Cadastrar e colocar na fila")
