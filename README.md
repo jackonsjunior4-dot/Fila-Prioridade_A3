@@ -53,7 +53,11 @@ O sistema implementa as regras RN01 a RN15: cadastro, triagem pelo Protocolo de 
 - `app.py`: interface em Streamlit
 
 
+#link
+https://fila-prioridade-a3-grupo-7.streamlit.app/
 
+
+  
 ## Testes
 
 ```bash
