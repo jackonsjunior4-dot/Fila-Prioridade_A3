@@ -48,13 +48,23 @@ class GeradorPacientes:
     NIVEIS = [1, 2, 3, 4, 5]
     PESOS = [5, 10, 30, 35, 20]
 
+    # Queixas ficticias (exemplos ilustrativos) para deixar a demonstracao
+    # mais realista. Servem so de informacao: nao mudam a ordem da fila.
+    QUEIXAS = {
+        1: ["Parada cardiorrespiratoria", "Via aerea obstruida", "Hemorragia grave"],
+        2: ["Dor no peito intensa", "Falta de ar importante", "Suspeita de AVC"],
+        3: ["Dor abdominal moderada", "Vomitos persistentes", "Febre alta"],
+        4: ["Dor leve nas costas", "Entorse de tornozelo", "Corte pequeno"],
+        5: ["Dor de garganta leve", "Renovacao de receita", "Curativo simples"],
+    }
+
     def __init__(self, semente=None):
         # semente fixa = mesmos pacientes toda vez (bom para ensaiar a demo)
         self.__sorteio = random.Random(semente)
         self.__contador = 0
 
     def gerar(self, quantidade: int) -> list:
-        """Devolve uma lista de dicionarios: id, nome, nivel, enfermeiro."""
+        """Devolve uma lista de dicionarios: id, nome, nivel, enfermeiro, queixa."""
         if quantidade < 0:
             raise ValueError("A quantidade deve ser >= 0.")
         pacientes = []
@@ -62,10 +72,12 @@ class GeradorPacientes:
             self.__contador += 1
             nome = (f"{self.__sorteio.choice(self.NOMES)} "
                     f"{self.__sorteio.choice(self.SOBRENOMES)}")
+            nivel = self.__sorteio.choices(self.NIVEIS, weights=self.PESOS)[0]
             pacientes.append({
                 "id": f"SIM{self.__contador:04d}",
                 "nome": nome,
-                "nivel": self.__sorteio.choices(self.NIVEIS, weights=self.PESOS)[0],
+                "nivel": nivel,
                 "enfermeiro": self.__sorteio.choice(self.ENFERMEIROS),
+                "queixa": self.__sorteio.choice(self.QUEIXAS[nivel]),
             })
         return pacientes
