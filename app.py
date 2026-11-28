@@ -1,4 +1,11 @@
+"""
+app.py - Interface Streamlit do simulador de fila de prioridade hospitalar.
 
+A interface só coleta dados e chama as classes: toda a regra de negócio
+(ordenação, aging, SLA, logs) fica dentro delas.
+
+Para rodar:  streamlit run app.py
+"""
 
 import pandas as pd
 import streamlit as st
@@ -50,6 +57,14 @@ def opcao_nivel(nivel):
 
 OPCOES_NIVEL = {opcao_nivel(n): n.numero for n in NivelManchester}
 
+EXEMPLOS = {
+    1: "Parada cardiorrespiratória, via aérea obstruída",
+    2: "Dor no peito intensa, falta de ar importante",
+    3: "Dor moderada, vômitos persistentes, febre alta",
+    4: "Dor leve, entorse, ferimento pequeno",
+    5: "Queixa leve ou sem urgência (ex.: renovar receita)",
+}
+
 
 def mostrar_mensagem():
     mensagem = st.session_state.mensagem
@@ -84,7 +99,8 @@ with st.sidebar:
         gerados = st.session_state.gerador.gerar(int(quantidade))
         for dados in gerados:
             servico.cadastrar_e_triar(
-                dados["nome"], dados["id"], dados["nivel"], dados["enfermeiro"], relogio.agora()
+                dados["nome"], dados["id"], dados["nivel"], dados["enfermeiro"],
+                relogio.agora(), dados.get("queixa", "")
             )
         st.session_state.mensagem = ("success", f"{len(gerados)} pacientes gerados e colocados na fila.")
         st.rerun()
@@ -122,13 +138,14 @@ with aba_cadastro:
         coluna_a, coluna_b = st.columns(2)
         nome = coluna_a.text_input("Nome do paciente")
         identificacao = coluna_b.text_input("Identificação (ID ou CPF)")
+        queixa = st.text_input("Queixa principal (o que o paciente tem) - opcional")
         escolha = coluna_a.selectbox("Nível de gravidade (triagem)", list(OPCOES_NIVEL))
         enfermeiro = coluna_b.text_input("Enfermeiro responsável pela triagem")
         enviado = st.form_submit_button("Cadastrar e colocar na fila")
 
     if enviado:
         try:
-            servico.cadastrar_e_triar(nome, identificacao, OPCOES_NIVEL[escolha], enfermeiro, relogio.agora())
+            servico.cadastrar_e_triar(nome, identificacao, OPCOES_NIVEL[escolha], enfermeiro, relogio.agora(), queixa)
             st.session_state.mensagem = ("success", f"{nome.strip()} entrou na fila.")
             st.rerun()
         except ValueError as erro:
@@ -137,9 +154,10 @@ with aba_cadastro:
     with st.expander("Tabela de níveis do Protocolo de Manchester"):
         st.table(pd.DataFrame([
             {"Nível": n.numero, "Cor": n.cor, "Classificação": n.descricao,
-             "Tempo máximo (min)": n.tempo_max_min}
+             "Tempo máximo (min)": n.tempo_max_min, "Exemplo de situação": EXEMPLOS[n.numero]}
             for n in NivelManchester
         ]).set_index("Nível"))
+        st.caption("Os exemplos são ilustrativos. Quem decide o nível é o enfermeiro, na triagem.")
 
 # ----------------------------------------------------------------------
 # Fila ao vivo e alertas (RN03, RN05, RN09, RN10, RN11)
@@ -157,6 +175,7 @@ with aba_fila:
             )
 
     estado = servico.listar_fila(agora)
+    queixas = {p.identificacao: p.queixa for p in servico.fila.listar_pacientes(agora)}
     if not estado:
         st.info("A fila está vazia.")
     else:
@@ -165,6 +184,7 @@ with aba_fila:
                 "Posição": linha["posicao"],
                 "ID": linha["identificacao"],
                 "Paciente": linha["nome"],
+                "Queixa": queixas.get(linha["identificacao"], ""),
                 "Cor": linha["cor"],
                 "Nível original": linha["nivel_original"],
                 "Nível efetivo": linha["nivel_efetivo"],
@@ -193,8 +213,9 @@ with aba_atendimento:
         else:
             espera = chamado.calcular_tempo_espera(relogio.agora())
             dentro = chamado.verificar_sla(relogio.agora()) == "Dentro do prazo"
+            queixa_texto = f" - queixa: {chamado.queixa}" if chamado.queixa else ""
             st.session_state.ultimo_chamado = (
-                f"{chamado.nome} (nível original {chamado.nivel_original}, "
+                f"{chamado.nome}{queixa_texto} (nível original {chamado.nivel_original}, "
                 f"nível efetivo {chamado.nivel_efetivo}) esperou {espera:.0f} min"
                 f" - {'dentro do prazo' if dentro else 'PRAZO EXCEDIDO'}"
             )
