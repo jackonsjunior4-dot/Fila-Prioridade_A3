@@ -10,7 +10,7 @@ import random
 from datetime import datetime, timedelta
 
 # Data/hora inicial padrao da simulacao (dia da apresentacao, 08h00).
-INICIO_PADRAO = datetime(2026, 12, 01, 8, 5, 0)
+INICIO_PADRAO = datetime(2026, 12, 1, 8, 5, 0)
 
 
 class RelogioSimulado:
