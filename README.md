@@ -52,10 +52,6 @@ O sistema implementa as regras RN01 a RN15: cadastro, triagem pelo Protocolo de 
 - `tests/`: testes automatizados
 - `app.py`: interface em Streamlit
 
-## Documentação
-
-- Relatório técnico: (link em breve)
-- Diagrama de classes UML: (link em breve)
 
 
 ## Testes
