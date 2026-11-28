@@ -138,18 +138,21 @@ with aba_cadastro:
         coluna_a, coluna_b = st.columns(2)
         nome = coluna_a.text_input("Nome do paciente")
         identificacao = coluna_b.text_input("Identificação (ID ou CPF)")
-        queixa = st.text_input("Queixa (o que o paciente tem)")
+        queixa = st.text_input("Queixa principal (o que o paciente tem)")
         escolha = coluna_a.selectbox("Nível de gravidade (triagem)", list(OPCOES_NIVEL))
         enfermeiro = coluna_b.text_input("Enfermeiro responsável pela triagem")
         enviado = st.form_submit_button("Cadastrar e colocar na fila")
 
     if enviado:
-        try:
-            servico.cadastrar_e_triar(nome, identificacao, OPCOES_NIVEL[escolha], enfermeiro, relogio.agora(), queixa)
-            st.session_state.mensagem = ("success", f"{nome.strip()} entrou na fila.")
-            st.rerun()
-        except ValueError as erro:
-            st.error(f"Não foi possível cadastrar: {erro}")
+        if not queixa.strip():
+            st.error("Informe a queixa principal (o que o paciente tem).")
+        else:
+            try:
+                servico.cadastrar_e_triar(nome, identificacao, OPCOES_NIVEL[escolha], enfermeiro, relogio.agora(), queixa)
+                st.session_state.mensagem = ("success", f"{nome.strip()} entrou na fila.")
+                st.rerun()
+            except ValueError as erro:
+                st.error(f"Não foi possível cadastrar: {erro}")
 
     with st.expander("Tabela de níveis do Protocolo de Manchester"):
         st.table(pd.DataFrame([
