@@ -40,6 +40,7 @@ def iniciar_simulacao():
     st.session_state.servico = ServicoAtendimento(FilaPrioridade(), repositorio)
     st.session_state.ultimo_chamado = None
     st.session_state.mensagem = None
+    st.session_state.logs_exportado = False
 
 
 if "servico" not in st.session_state:
@@ -283,12 +284,13 @@ with aba_sql:
     st.caption("Registra entradas, saídas e promoções por aging. O arquivo gerado roda depois do schema.sql.")
     if st.button("Exportar logs.sql"):
         caminho = servico.exportar_logs()
+        st.session_state.logs_exportado = True
         st.session_state.mensagem = ("success", f"Arquivo gerado: {caminho}")
         st.rerun()
 
     from pathlib import Path
     arquivo = Path("sql") / "logs.sql"
-    if arquivo.exists():
+    if st.session_state.get("logs_exportado") and arquivo.exists():
         conteudo = arquivo.read_text(encoding="utf-8")
         st.download_button("Baixar logs.sql", conteudo, file_name="logs.sql", mime="text/plain")
         st.code(conteudo[:4000], language="sql")
