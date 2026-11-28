@@ -30,9 +30,9 @@ class ServicoAtendimento:
     # ------------------------------------------------------------------
     # Cadastro, triagem e entrada na fila (RN01, RN02, RN08)
     # ------------------------------------------------------------------
-    def cadastrar_e_triar(self, nome, identificacao, nivel, enfermeiro, agora):
+    def cadastrar_e_triar(self, nome, identificacao, nivel, enfermeiro, agora, queixa=""):
         """Cadastra o paciente, registra a triagem e coloca na fila."""
-        paciente = Paciente(nome, identificacao, agora, enfermeiro, nivel)
+        paciente = Paciente(nome, identificacao, agora, enfermeiro, nivel, queixa)
         self.receber_paciente(paciente, agora)
         return paciente
 
