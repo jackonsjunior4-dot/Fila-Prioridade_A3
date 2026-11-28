@@ -13,7 +13,7 @@ class Paciente(Pessoa):
 
     def __init__(
         self, nome, identificacao, chegada,
-        enfermeiro, nivel_original
+        enfermeiro, nivel_original, queixa=""
     ):
         if not isinstance(nome, str) or not nome.strip():
             raise ValueError("O nome e obrigatorio.")
@@ -40,6 +40,9 @@ class Paciente(Pessoa):
         self.id = self.identificacao
         self.chegada = chegada
         self.__enfermeiro = responsavel
+
+        # Queixa principal (o que o paciente tem): so informacao, nao muda a fila.
+        self.queixa = queixa.strip() if isinstance(queixa, str) else ""
 
         self.nivel_original = nivel_original
         self.nivel_efetivo = nivel_original
