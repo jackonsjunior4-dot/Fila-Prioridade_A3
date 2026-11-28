@@ -109,10 +109,25 @@ def testar_validacoes_e_heranca():
     print("OK  validacoes e heranca (Paciente e uma Pessoa)")
 
 
+def testar_queixa_opcional():
+    repo = RepositorioLog(":memory:")
+    servico = ServicoAtendimento(FilaPrioridade(), repo)
+    com = servico.cadastrar_e_triar("Ana", "A1", 2, "Enf. Marta", H(10, 0), "Dor no peito intensa")
+    sem = servico.cadastrar_e_triar("Bia", "B1", 4, "Enf. Marta", H(10, 0))
+    assert com.queixa == "Dor no peito intensa" and sem.queixa == ""
+    # a queixa e so informacao: nao muda a ordem da fila
+    assert nomes(servico, H(10, 0)) == ["Ana", "Bia"]
+    from src.simulador import GeradorPacientes
+    for dados in GeradorPacientes(semente=3).gerar(30):
+        assert dados["queixa"] in GeradorPacientes.QUEIXAS[dados["nivel"]]
+    print("OK  queixa opcional (nao altera a ordem) e gerador com queixa")
+
+
 if __name__ == "__main__":
     testar_ordem_por_gravidade()
     testar_aging_e_limite()
     testar_alertas_sla()
     testar_atendimento_logs_e_metricas()
     testar_validacoes_e_heranca()
+    testar_queixa_opcional()
     print("\nTodos os testes de integracao passaram.")
